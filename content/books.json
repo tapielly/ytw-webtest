@@ -1,0 +1,154 @@
+{
+  "books": [
+    {
+      "id": "prize",
+      "title": "PRIZE―プライズ―",
+      "spineLabel": "PRIZE",
+      "author": "村山由佳",
+      "publisher": "文藝春秋",
+      "isbn": null,
+      "isbnVerified": false,
+      "riddle": null
+    },
+    {
+      "id": "tantei-koishi",
+      "title": "探偵小石は恋しない",
+      "spineLabel": "探偵小石は恋しない",
+      "author": "森バジル",
+      "publisher": "小学館",
+      "isbn": null,
+      "isbnVerified": false,
+      "riddle": null
+    },
+    {
+      "id": "epicurus",
+      "title": "エピクロスの処方箋",
+      "spineLabel": "エピクロスの処方箋",
+      "author": "夏川草介",
+      "publisher": "水鈴社",
+      "isbn": null,
+      "isbnVerified": false,
+      "riddle": null
+    },
+    {
+      "id": "ushinawareta-kao",
+      "title": "失われた貌",
+      "spineLabel": "失われた貌",
+      "author": "櫻田智也",
+      "publisher": "新潮社",
+      "isbn": "9784103564119",
+      "isbnVerified": true,
+      "riddle": "riddles/ushinawareta-kao.json"
+    },
+    {
+      "id": "jabberwock",
+      "title": "さよならジャバウォック",
+      "spineLabel": "さよならジャバウォック",
+      "author": "伊坂幸太郎",
+      "publisher": "双葉社",
+      "isbn": null,
+      "isbnVerified": false,
+      "riddle": null
+    },
+    {
+      "id": "arika",
+      "title": "ありか",
+      "spineLabel": "ありか",
+      "author": "瀬尾まいこ",
+      "publisher": "水鈴社",
+      "isbn": null,
+      "isbnVerified": false,
+      "riddle": null
+    },
+    {
+      "id": "jukushi",
+      "title": "熟柿",
+      "spineLabel": "熟柿",
+      "author": "佐藤正午",
+      "publisher": "KADOKAWA",
+      "isbn": null,
+      "isbnVerified": false,
+      "riddle": null
+    },
+    {
+      "id": "megachurch",
+      "title": "イン・ザ・メガチャーチ",
+      "spineLabel": "イン・ザ・メガチャーチ",
+      "author": "朝井リョウ",
+      "publisher": "日経BP 日本経済新聞出版",
+      "isbn": null,
+      "isbnVerified": false,
+      "riddle": null
+    },
+    {
+      "id": "koroshiya",
+      "title": "殺し屋の営業術",
+      "spineLabel": "殺し屋の営業術",
+      "author": "野宮有",
+      "publisher": "講談社",
+      "isbn": null,
+      "isbnVerified": false,
+      "riddle": null
+    },
+    {
+      "id": "gyosei",
+      "title": "暁星",
+      "spineLabel": "暁星",
+      "author": "湊かなえ",
+      "publisher": "双葉社",
+      "isbn": null,
+      "isbnVerified": false,
+      "riddle": null
+    }
+  ],
+  "summaries": {
+    "ushinawareta-kao": {
+      "statement": "ある男は、扉を開いた直後に、別の扉と出会った。どちらの扉も、開いた先に空間はなかったという。",
+      "truth": "扉とは、「表紙に描かれた扉」と「本の扉」だった。",
+      "highlights": [
+        "表紙に描かれた扉",
+        "本の扉"
+      ]
+    },
+    "arika": {
+      "statement": "ある女は、ある人に頼まれて発した言葉を目の前で無視されて、とても幸せそうにしていたという。",
+      "truth": "女は読み聞かせ中に眠る我が子を見て、幸せそうに笑った。",
+      "highlights": [
+        "読み聞かせ中に眠る我が子"
+      ]
+    },
+    "jabberwock": {
+      "statement": "ある男は、生前の彼を誰かが評すのに用いた言葉を、死んだ直後にも投げかけられたという。",
+      "truth": "冷酷な性格も、体温が下がった死後も「彼は冷たくなった」と表現された。",
+      "highlights": [
+        "体温が下がった",
+        "彼は冷たくなった"
+      ]
+    },
+    "tantei-koishi": {
+      "statement": "ある人は、人前で演説を行ったのち、転職を勧められたが、それは皮肉でしかなかったという。",
+      "truth": "探偵は推理を披露し、「小説家にでもなれば？」と言われた。",
+      "highlights": [
+        "探偵",
+        "小説家にでもなれば？"
+      ]
+    },
+    "koroshiya": {
+      "statement": "ある男は、とある作家の近況を人づてに聞いて、彼が猟奇殺人に巻き込まれたと勘違いした。",
+      "truth": "男は、「あいつは今ごろ缶詰だよ」という言葉を真に受けた。",
+      "highlights": [
+        "缶詰"
+      ]
+    }
+  },
+  "placeholderRiddle": {
+    "draft": true,
+    "front": [
+      "この本にまつわる小話は、ただいま準備中です。"
+    ],
+    "riddle": "（仮の謎）下のボタンを押すと、この本の謎を解いたことにします。",
+    "back": [
+      "この本の物語は、後日ここに入ります。"
+    ]
+  }
+}

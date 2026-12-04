@@ -1,0 +1,4 @@
+barcode-detector 3.2.5 (MIT) https://github.com/Sec-ant/barcode-detector
+zxing-wasm 3.1.8 (MIT) https://github.com/Sec-ant/zxing-wasm
+npm から取得した dist/es/ponyfill.js, dist/es/zxing-exported.js, dist/reader/zxing_reader.wasm をそのまま置いたもの。
+zxing_reader.wasm は zxing-cpp（Apache-2.0 と認識。ライセンス文は未同梱・未確認）を含む。

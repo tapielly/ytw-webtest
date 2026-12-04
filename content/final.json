@@ -1,0 +1,248 @@
+{
+  "steps": [
+    {
+      "id": "final-ki",
+      "badge": "起",
+      "heading": "解明編①：爆弾とは？",
+      "template": "爆弾の正体は、{0}である。",
+      "blanks": [
+        {
+          "answer": "本",
+          "accept": [
+            "本",
+            "ほん",
+            "書籍",
+            "book"
+          ]
+        }
+      ],
+      "mode": "choice",
+      "choices": {
+        "draft": true,
+        "items": [
+          "本",
+          "スマホ",
+          "レシート",
+          "書店"
+        ]
+      },
+      "bombParts": [
+        {
+          "name": "弾殻",
+          "desc": "爆弾を新鮮に保つ。"
+        },
+        {
+          "name": "導火線",
+          "desc": "爆破までの経過を示す。"
+        },
+        {
+          "name": "ピン",
+          "desc": "爆弾から抜くもの。"
+        },
+        {
+          "name": "信管",
+          "desc": "爆弾の心臓にあたるパーツ。どの爆弾にもある。"
+        },
+        {
+          "name": "導線",
+          "desc": "爆弾についた大量の線。"
+        },
+        {
+          "name": "タイマー",
+          "desc": "爆発するまでの数字。"
+        }
+      ],
+      "bookParts": [
+        {
+          "name": "カバー",
+          "desc": "本を新鮮に保つ。",
+          "pairsWith": "弾殻"
+        },
+        {
+          "name": "スピン",
+          "desc": "読破までの経過を示す。",
+          "pairsWith": "導火線"
+        },
+        {
+          "name": "栞",
+          "desc": "本から抜くもの。",
+          "pairsWith": "ピン"
+        },
+        {
+          "name": "バーコード",
+          "desc": "本についた大量の線。",
+          "pairsWith": "導線"
+        },
+        {
+          "name": "ノンブル",
+          "desc": "読み終わるまでの数字。",
+          "pairsWith": "タイマー"
+        }
+      ],
+      "shinkan": {
+        "from": "信管",
+        "reading": "シンカン",
+        "to": "新刊",
+        "lines": [
+          "書店の心臓にあたるパーツ",
+          "どの書店にもある",
+          "本屋大賞候補作は全て新刊"
+        ]
+      }
+    },
+    {
+      "id": "final-sho",
+      "badge": "承",
+      "heading": "解明編②：起爆のきっかけは？",
+      "template": "爆弾は、{0}を{1}瞬間に炸裂し、物語を紡ぐ。",
+      "blanks": [
+        {
+          "answer": "バーコード",
+          "accept": [
+            "バーコード",
+            "ばーこーど"
+          ]
+        },
+        {
+          "answer": "読み取られた",
+          "accept": [
+            "読み取られた",
+            "読みとられた",
+            "読み取った",
+            "スキャンされた",
+            "スキャンした"
+          ]
+        }
+      ],
+      "mode": "choice",
+      "choices": {
+        "draft": true,
+        "items": [
+          "バーコード",
+          "読み取られた",
+          "表紙",
+          "栞",
+          "開かれた",
+          "閉じられた"
+        ]
+      },
+      "art": "assets/illust/s22_redline.jpg"
+    },
+    {
+      "id": "final-ten",
+      "badge": "転",
+      "heading": "解明編③：11つ目の物語とは？",
+      "template": "11つ目の物語は、{0}の{1}に読み取られ、炸裂した。",
+      "blanks": [
+        {
+          "answer": "レジ",
+          "accept": [
+            "レジ",
+            "れじ",
+            "レジスター"
+          ]
+        },
+        {
+          "answer": "スキャナ",
+          "accept": [
+            "スキャナ",
+            "スキャナー",
+            "すきゃな",
+            "バーコードリーダー"
+          ]
+        }
+      ],
+      "mode": "choice",
+      "choices": {
+        "draft": true,
+        "items": [
+          "レジ",
+          "スキャナ",
+          "スマホ",
+          "カメラ",
+          "本棚",
+          "差出人"
+        ]
+      },
+      "art": "assets/illust/s23_register.jpg",
+      "afterCaption": [
+        "11つ目の爆弾",
+        "＝",
+        "あなたが買った本"
+      ]
+    },
+    {
+      "id": "final-ten-who",
+      "badge": "転",
+      "heading": "解明編③：11つ目の物語とは？",
+      "question": "11つ目の物語の主人公は誰か？",
+      "mode": "profile-choice",
+      "answerFormat": "{年齢を漢数字で}歳　{職業}",
+      "example": "二十三歳　大学生",
+      "decoys": {
+        "primary": [
+          "四十二歳　書店員",
+          "六十五歳　小説家"
+        ],
+        "spare": [
+          "三十四歳　会社員",
+          "十七歳　高校生",
+          "五十八歳　編集者"
+        ]
+      },
+      "afterCaption": [
+        "11人目の主人公",
+        "＝",
+        "あなた自身"
+      ],
+      "afterVisual": "冒頭の年齢・職業の入力画面を、白黒にして再び見せる（スライド p41）"
+    },
+    {
+      "id": "final-ketsu",
+      "badge": "結",
+      "heading": "解明編④：犯人は誰？",
+      "template": "爆弾を仕掛けた犯人は、{0}である。",
+      "firstAnswer": "レジにいた書店員さん",
+      "firstAnswerShown": "レジにいた書店員さん…？",
+      "mode": "choice",
+      "choices": {
+        "draft": true,
+        "items": [
+          "レジにいた書店員さん",
+          "差出人",
+          "あなた自身",
+          "作家"
+        ]
+      },
+      "twist": {
+        "lead": "この事件は、単独犯ではない。",
+        "accomplices": [
+          {
+            "label": "仕入れ",
+            "text": "仕入れ：爆弾の準備",
+            "art": "assets/illust/s25a_unbox.jpg"
+          },
+          {
+            "label": "丁寧な陳列",
+            "text": "陳列：爆弾の設置",
+            "art": "assets/illust/s25b_arrange.jpg"
+          },
+          {
+            "label": "手のかかったPOP",
+            "text": "POP：起爆するよう仕向ける",
+            "art": "assets/illust/s25c_pop.jpg"
+          }
+        ],
+        "tail": "以上、多くの犯人が存在する。"
+      }
+    }
+  ],
+  "culprit": {
+    "lines": [
+      "犯人は",
+      "全ての書店員さんたち"
+    ],
+    "art": "assets/bg/bg_13_aisle.jpg"
+  },
+  "finale": {}
+}
