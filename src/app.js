@@ -309,29 +309,16 @@ const SCENES = [
       })),
       all && nextBtn(() => go('call-eleven'), U.allSolved));
   } },
-  { id: 'story-front', label: '小話・前半', run() {
+  { id: 'story-front', label: '小話・前半', run() { reader('story-front'); } },
+  { id: 'riddle', label: '謎', run() { reader('riddle'); } },
+  { id: 'story-back', label: '小話・後半', run() { reader('story-back'); } },
+  { id: 'unimplemented', label: '未実装の本', run() {
     const b = bookOf(state.current); if (!b) return go('hub');
-    const r = C.riddles[b.id], ph = C.books.placeholderRiddle;
-    const n = narrate(r ? r.front : ph.front, () => go('riddle'), { vertical: true, heading: r ? r.heading : b.title });
-    mount({ bg: r?.art.front || 'assets/bg/bg_14_aisle.jpg', dim: .6, blur: 1 }, h('div', { class: 'grow' }, n.box), n.controls);
-  } },
-  { id: 'riddle', label: '謎', run() {
-    const b = bookOf(state.current); if (!b) return go('hub');
-    const r = C.riddles[b.id], ph = C.books.placeholderRiddle, U = C.ui.riddle;
-    if (!r) return mount({ bg: 'assets/bg/bg_14_aisle.jpg' },
-      h('div', { class: 'grow' }, h('div', { class: 'vbox' }, h('h2', {}, b.title), h('p', {}, ph.riddle))), nextBtn(() => go('story-back'), U.placeholderButton));
-    const a = r.answer;
-    const f = fill({ ...a, items: a.choices.items, label: a.label, onCorrect: () => later(() => go('story-back'), 1000) });
-    mount({ bg: r.art.riddle },
-      h('div', { class: 'grow', style: 'min-height:230px' }, h('div', { class: 'vbox q' }, h('h2', {}, r.heading), r.riddle.lines.map(l => h('p', {}, emph(l, r.riddle.emphasis))))),
-      f.box, f.tiles, f.msg, f.btn);
-  } },
-  { id: 'story-back', label: '小話・後半', run() {
-    const b = bookOf(state.current); if (!b) return go('hub');
-    const r = C.riddles[b.id], ph = C.books.placeholderRiddle;
+    const U = C.ui.reader;
     const done = () => { if (!state.solved.includes(b.id)) state.solved.push(b.id); state.current = null; go(state.solved.length >= C.books.books.length ? 'call-eleven' : 'hub'); };
-    const n = narrate(r ? r.back : ph.back, done, { vertical: true, heading: r ? r.heading : b.title });
-    mount({ bg: r?.art.back || 'assets/bg/bg_14_aisle.jpg', dim: .6, blur: 1 }, h('div', { class: 'grow' }, n.box), n.controls);
+    mount({ bg: 'assets/bg/bg_14_aisle.jpg', dim: .35, blur: 4 },
+      h('div', { class: 'book' }, h('div', { class: 'page turn' }, h('p', {}, h('span', { class: 'head' }, b.title)), h('p', {}, U.unimplemented))),
+      h('div', { class: 'row' }, h('button', { class: 'ghost', onclick: () => { state.current = null; go('hub'); } }, U.back), nextBtn(done, U.markSolved)));
   } },
   { id: 'call-eleven', label: '着信（11個目の物語）', run() {
     const E = C.sender.eleven;
@@ -404,6 +391,146 @@ const SCENES = [
   } },
 ];
 
+// ---------- 読み画面（電子書籍のように読む。小話・前半 → 謎 → 小話・後半をひと続きで見せる） ----------
+// 一文ごとに区切り、2〜3文ずつまとめて出す。文章そのものは変えない（つなげると元の一行に戻る）
+const sentences = line => { const m = line.match(/[^。！？!?]+[。！？!?]*[」』）]*/g); return m && m.join('') === line ? m : [line]; };
+const chunks = line => { const s = sentences(line), n = Math.ceil(s.length / 3), size = Math.ceil(s.length / n), out = []; for (let k = 0; k < s.length; k += size) out.push(s.slice(k, k + size).join('')); return out; };
+
+function reader(part) {
+  const b = bookOf(state.current); if (!b) return go('hub');
+  const r = C.riddles[b.id]; if (!r) return go('unimplemented');
+  const U = C.ui.reader, a = r.answer;
+  // 読む順に並べた列。mark は場面の切り替わり
+  const items = [];
+  const para = (line, em) => chunks(line.text ?? line).forEach((text, k) => items.push({ t: 'text', text, first: k === 0, em }));
+  items.push({ t: 'mark', scene: 'story-front', bg: r.art.front }, { t: 'head', text: r.heading });
+  r.front.forEach(l => para(l));
+  items.push({ t: 'mark', scene: 'riddle', bg: r.art.riddle, bank: true });
+  r.riddle.lines.forEach(l => para(l, r.riddle.emphasis));
+  items.push({ t: 'gap' }, { t: 'mark', scene: 'story-back', bg: r.art.back });
+  r.back.forEach(l => para(l));
+  items.push({ t: 'end' });
+
+  let i = items.findIndex(x => x.t === 'mark' && x.scene === part);
+  const pages = []; let live = -1, view = -1, curP = null, bankMode = false;
+  let running = false, userPaused = false, gapOpen = false, ended = false, dead = false, timer = null;
+  cleanups.push(() => { dead = true; clearTimeout(timer); });
+
+  const host = h('div', { class: 'book' }), folio = h('div', { class: 'folio' });
+  const showView = turn => { const pg = pages[view]; pg.classList.toggle('turn', !!turn); host.replaceChildren(pg, folio); folio.textContent = view + 1; };
+  const newPage = () => { pages.push(h('div', { class: 'page' + (bankMode ? ' withbank' : '') })); live = view = pages.length - 1; curP = null; showView(true); };
+  // ページに足す。あふれたら次のページへ
+  const put = (el, newPara) => {
+    let pg = pages[live];
+    if (newPara || !curP) { curP = h('p'); pg.append(curP); }
+    curP.append(el);
+    if (pg.scrollWidth > pg.clientWidth + 1 && pg.textContent !== el.textContent) {
+      el.remove(); if (!curP.childNodes.length) curP.remove();
+      newPage(); curP = h('p', newPara ? {} : { class: 'cont' }); pages[live].append(curP); curP.append(el);
+    }
+  };
+  const setBg = bg => $app.style.setProperty('--bgimg', `url("${new URL(bg, document.baseURI).href}")`);
+  // 画面に置くだけ（読み上げなし）。早送りと通常の両方で使う
+  const place = it => {
+    if (it.t === 'mark') {
+      state.scene = it.scene; save(); setBg(it.bg);
+      if (it.bank || live < 0) { bankMode = !!it.bank; newPage(); } else { bankMode = false; pages[live].classList.remove('withbank'); }
+    } else if (it.t === 'head') put(h('span', { class: 'ink head' }, vt(it.text)), true);
+    else if (it.t === 'text') put(h('span', { class: 'ink' }, emph(it.text, it.em)), it.first);
+  };
+  const shouldRun = () => !dead && !ended && !userPaused && !gapOpen && view === live;
+  const say = it => speak(it, () => { timer = setTimeout(next, state.opt.fast ? 80 : 500); });
+  function next() {
+    clearTimeout(timer); if (!shouldRun()) { running = false; return; }
+    running = true;
+    const it = items[i];
+    // 終わりの手前で止めておく（一時停止やページ戻しのあとでも、再開すればここに戻ってくる）
+    if (it.t === 'end') { running = false; timer = setTimeout(finish, state.opt.fast ? 200 : 1800); return; }
+    i++;
+    if (it.t === 'gap') return openGap();
+    place(it);
+    if (it.t === 'text') say(it); else timer = setTimeout(next, it.t === 'head' && !state.opt.fast ? 900 : 0);
+  }
+  const halt = () => { clearTimeout(timer); stopSpeech(); running = false; };
+  const resume = () => { if (running || !shouldRun()) return; running = true; const it = items[i - 1]; if (it && it.t === 'text') say(it); else next(); };
+  // 次の空欄（または終わり）まで一気に進める
+  const skip = () => {
+    if (gapOpen || ended) return; halt(); view = live; showView();
+    while (!['gap', 'end'].includes(items[i].t)) place(items[i++]);
+    pages[live].querySelectorAll('.ink').forEach(e => e.classList.remove('ink'));
+    next();
+  };
+  function finish() {
+    if (dead) return; ended = true;
+    if (!state.solved.includes(b.id)) state.solved.push(b.id);
+    state.current = null; go(state.solved.length >= C.books.books.length ? 'call-eleven' : 'hub');
+  }
+
+  // 抜けた言葉を、左に浮かぶ語群から引っぱってきて埋める
+  function openGap() {
+    gapOpen = true; running = false;
+    const used = new Set(), blanks = [], sent = h('span', { class: 'ink' });
+    a.template.split(/\{(\d)\}/).forEach((p, k) => {
+      if (!(k % 2)) return sent.append(...vt(p));
+      blanks[+p] = h('span', { class: 'gap', 'data-k': p, role: 'button', 'aria-label': U.gapLabel, onclick: e => { e.stopPropagation(); if (sel) attempt(sel.chip, sel.word, blanks[+p]); } });
+      sent.append(blanks[+p]);
+    });
+    put(sent, true);
+    const bank = h('div', { class: 'bank ink' });
+    let sel = null;
+    const match = (j, w) => [a.blanks[j].answer, ...(a.blanks[j].accept || [])].map(norm).includes(norm(w));
+    const attempt = (chip, word, gap) => {
+      if (gap.classList.contains('filled')) return;
+      const k = +gap.dataset.k;
+      const j = !used.has(k) && match(k, word) ? k : (a.orderFree ? a.blanks.findIndex((_, x) => !used.has(x) && match(x, word)) : -1);
+      if (sel) { sel.chip.classList.remove('sel'); sel = null; }
+      if (j < 0) { // ちがうときは、文字ではなく色と揺れで知らせる
+        [chip, gap].forEach(e => { e.classList.remove('no'); void e.offsetWidth; e.classList.add('no'); });
+        navigator.vibrate?.([40, 40, 40]);
+        const t = setTimeout(() => [chip, gap].forEach(e => e.classList.remove('no')), 600); cleanups.push(() => clearTimeout(t));
+        return;
+      }
+      used.add(j); gap.textContent = word; gap.classList.add('filled'); chip.remove();
+      if (used.size === a.blanks.length) {
+        navigator.vibrate?.(120); bank.classList.add('leave');
+        // 一時停止やページ戻しで取り消されないよう、専用のタイマーで閉じる。完成した一文は「読みかけの文」として扱い、再開時に読み上げる
+        const t = setTimeout(() => { if (dead) return; bank.remove(); gapOpen = false; items[i - 1] = { t: 'text', text: sent.textContent }; resume(); }, state.opt.fast ? 200 : 1100);
+        cleanups.push(() => clearTimeout(t));
+      }
+    };
+    const gapAt = (x, y) => blanks.find(el => { const q = el.getBoundingClientRect(); return !el.classList.contains('filled') && x > q.left - 26 && x < q.right + 26 && y > q.top - 18 && y < q.bottom + 18; });
+    shuffle(a.choices.items).forEach((word, n) => {
+      const chip = h('button', { class: 'chip', style: `animation-delay:${-n * .7}s` }, word);
+      let sx = 0, sy = 0, active = false, moved = false;
+      chip.onclick = e => e.stopPropagation();
+      chip.onpointerdown = e => { active = true; moved = false; sx = e.clientX; sy = e.clientY; chip.setPointerCapture(e.pointerId); chip.classList.add('drag'); };
+      chip.onpointermove = e => { if (!active) return; const dx = e.clientX - sx, dy = e.clientY - sy; if (Math.hypot(dx, dy) > 6) moved = true; chip.style.transform = `translate(${dx}px,${dy}px) scale(1.08)`; };
+      chip.onpointerup = chip.onpointercancel = e => {
+        if (!active) return; active = false; chip.classList.remove('drag'); chip.style.transform = '';
+        if (!moved) { // ドラッグが難しいときは、語をタップ → 空欄をタップでも埋められる
+          if (sel) sel.chip.classList.remove('sel');
+          sel = sel && sel.chip === chip ? null : { chip, word }; if (sel) chip.classList.add('sel');
+          return;
+        }
+        const gap = gapAt(e.clientX, e.clientY); if (gap) attempt(chip, word, gap);
+      };
+      bank.append(chip);
+    });
+    pages[live].append(bank);
+  }
+
+  const pauseBtn = h('button', { class: 'ghost mini', onclick: () => { userPaused = !userPaused; pauseBtn.textContent = userPaused ? U.resume : U.pause; userPaused ? halt() : resume(); } }, U.pause);
+  // ページの右端をタップで前のページへ、それ以外で先へ（縦書きは左へ進む）
+  host.onclick = e => {
+    const q = host.getBoundingClientRect(), back = e.clientX > q.right - q.width * .28;
+    if (back) { if (view > 0) { halt(); view--; showView(true); } return; }
+    if (view < live) { view++; showView(true); if (view === live) resume(); return; }
+    if (running && items[i - 1]?.t === 'text' && !userPaused) { halt(); next(); }
+  };
+  mount({ dim: .35, blur: 4 }, host, h('div', { class: 'row' }, pauseBtn, h('button', { class: 'ghost mini', onclick: skip }, U.skip)));
+  next();
+}
+
 // 承・転の共通形：絵＋穴埋め →（あれば）重ねる文 → 次へ
 function blankStep(id, nextId) {
   const s = fstep(id), bg = 'assets/bg/bg_24_aisle.jpg', head = h('h2', { class: 'mincho' }, vt(s.heading));
@@ -435,7 +562,9 @@ function prep(id) {
   const ix = x => SCENES.findIndex(s => s.id === x), i = ix(id);
   if (i > ix('receipt')) state.receiptOk = true;
   if (i > ix('profile')) state.profile ??= { age: 23, job: '大学生' };
-  if (['story-front', 'riddle', 'story-back'].includes(id)) state.current ??= 'ushinawareta-kao';
+  const real = C.books.books.find(b => b.riddle), blank = C.books.books.find(b => !b.riddle);
+  if (['story-front', 'riddle', 'story-back'].includes(id) && !C.riddles[state.current]) state.current = real?.id ?? null;
+  if (id === 'unimplemented' && (!state.current || C.riddles[state.current])) state.current = blank?.id ?? null;
   if (i >= ix('call-eleven')) state.solved = C.books.books.map(b => b.id);
 }
 function openAdmin() {
@@ -471,7 +600,7 @@ function openAdmin() {
 
 // ---------- 起動 ----------
 async function boot() {
-  const get = p => fetch('content/' + p).then(r => r.json());
+  const get = p => fetch('content/' + p, { cache: 'no-cache' }).then(r => r.json()); // 差し替えた文章が古いまま残らないよう、毎回サーバーに確かめる
   const [config, books, sender, final, ui] = await Promise.all(['config.json', 'books.json', 'sender.json', 'final.json', 'ui-draft.json'].map(get));
   const riddles = {};
   await Promise.all(books.books.filter(b => b.riddle).map(async b => { riddles[b.id] = await get(b.riddle); }));

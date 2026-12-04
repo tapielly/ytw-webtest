@@ -85,6 +85,34 @@ ul.notes { text-align: left; font-size: .8rem; line-height: 1.7; padding-left: 1
 @keyframes fadein { from { opacity: 0; transform: translateY(8px); } }
 .fade { animation: fadein .8s both; }
 
+/* 読み画面（電子書籍風） */
+.book { position: relative; flex: 1; min-height: 0; cursor: pointer; }
+.page { position: absolute; inset: 0; background: #f6f1e6; color: #26221e; border-radius: 4px; box-shadow: 0 6px 22px #000a; padding: 28px 20px 34px;
+  writing-mode: vertical-rl; font-family: var(--mincho); font-weight: 600; font-size: 1.06rem; line-height: 1.95; letter-spacing: .05em; overflow: hidden; text-align: left; }
+.page.withbank { padding-left: 108px; }
+.page.turn { animation: turn .55s ease both; }
+@keyframes turn { from { opacity: 0; transform: translateX(-16px); } }
+.page p { margin: 0; text-indent: 1em; }
+.page p.cont { text-indent: 0; }
+.page .head { color: var(--orange); font-size: 1.15rem; font-weight: 700; margin-left: .9em; display: inline-block; text-indent: 0; }
+.page .em { color: #c94f00; }
+.ink { animation: ink 1.5s ease both; }
+@keyframes ink { from { opacity: 0; filter: blur(4px); } }
+.folio { position: absolute; left: 0; right: 0; bottom: 8px; text-align: center; font-size: .7rem; color: #8a8378; pointer-events: none; font-family: var(--mincho); }
+.gap { display: inline-block; min-height: 4.4em; min-width: 1.5em; margin: 5px 0; vertical-align: middle; text-indent: 0; border: 1.5px dashed #b3a995; border-radius: 3px; background: #0000000d; transition: background .3s, border-color .3s; }
+.gap.filled { min-height: 0; border-color: transparent; background: none; color: var(--magenta); font-weight: 700; animation: pop .55s ease both; }
+.gap.no { animation: shake .45s; background: #ff466866; border-color: var(--red); }
+.bank { position: absolute; left: 8px; top: 28px; bottom: 36px; width: 94px; writing-mode: horizontal-tb; display: flex; flex-wrap: wrap; gap: 12px 10px; align-content: center; justify-content: center; transition: opacity .8s; }
+.bank.leave { opacity: 0; }
+.chip { writing-mode: vertical-rl; font-family: var(--mincho); font-weight: 700; font-size: .9rem; letter-spacing: .04em; line-height: 1.3; color: #26221e; background: #fff; border: 1px solid #cfc6b6; border-radius: 4px; padding: 9px 6px; box-shadow: 0 4px 10px #0003; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; transition: transform .25s, background .3s; animation: bob 4.2s ease-in-out infinite; }
+.chip.drag { animation: none; transition: none; position: relative; z-index: 5; box-shadow: 0 12px 24px #0006; cursor: grabbing; }
+.chip.sel { outline: 2px solid var(--orange); outline-offset: 2px; }
+.chip.no { animation: shake .45s; background: #ffc9d2; border-color: var(--red); }
+@keyframes bob { 50% { translate: 0 -6px; } }
+@keyframes shake { 20% { translate: -6px 0; } 40% { translate: 6px 0; } 60% { translate: -4px 0; } 80% { translate: 4px 0; } }
+@keyframes pop { from { scale: 1.35; opacity: .2; } }
+.ghost.mini { padding: 4px 14px; font-size: .75rem; opacity: .8; }
+
 /* ハブ */
 .scanner { position: relative; height: 34vh; min-height: 170px; background: #111; border-radius: 10px; overflow: hidden; display: grid; place-items: center; flex-shrink: 0; }
 .scanner video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
