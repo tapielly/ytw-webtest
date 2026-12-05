@@ -358,24 +358,48 @@ const reduceMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matche
 function runReader({ items, start = 0, onEnd }) {
   const U = C.ui.reader, fast = () => state.opt.fast;
   let i = Math.max(0, start), running = false, userPaused = false, gapOpen = false, ended = false, dead = false, timer = null;
-  let follow = true, progAt = 0, curP = null, waiting = false;
+  let follow = true, touching = false, autoUntil = 0, curP = null, waiting = false, bankOpen = false;
   cleanups.push(() => { dead = true; clearTimeout(timer); });
   const sc = h('div', { class: 'scroll' });
-  const toEnd = h('button', { class: 'toend', hidden: true, onclick: e => { e.stopPropagation(); follow = true; toEnd.hidden = true; scrollEnd(); if (waiting) { waiting = false; next(); } } }, U.toEnd);
+  const toEnd = h('button', { class: 'toend', hidden: true, onclick: e => { e.stopPropagation(); follow = true; toEnd.hidden = true; reveal(); if (waiting) { waiting = false; next(); } } }, U.toEnd);
   const book = h('div', { class: 'book' }, sc, toEnd);
+  // 紙面の最後に置く余白。新しい文を左端ではなく中央やや右に止めるための、スクロールの遊び
+  const tail = h('div', { class: 'tail' }); sc.append(tail);
+  // 画面の幅が変わったら（回転など）、余白を測り直し、追いかけている最中なら最新の文の位置へ送り直す
+  const sizeTail = () => { tail.style.blockSize = Math.round(sc.clientWidth * .6) + 'px'; if (follow) requestAnimationFrame(() => reveal(false)); };
+  addEventListener('resize', sizeTail); cleanups.push(() => removeEventListener('resize', sizeTail));
   // 縦書きの横スクロールは、右端が 0 で左へ行くほど負になる
-  const scrollEnd = (smooth = true) => { progAt = Date.now(); sc.scrollTo({ left: -sc.scrollWidth, behavior: smooth && !reduceMotion() ? 'smooth' : 'auto' }); };
-  const atEnd = () => Math.abs(sc.scrollLeft) >= sc.scrollWidth - sc.clientWidth - 40;
+  // 位置合わせに使う「いちばん新しいもの」。段落なら、その中で最後に足した文だけを見る（段落全体の幅では測らない）
+  const newest = () => { const el = tail.previousElementSibling; return el && el.tagName === 'P' ? (el.lastElementChild || el) : el; };
+  // いちばん新しい文の左端が、紙面の左から42%（語群が出ているときは語群のすぐ右）に来るまで左へ送る。
+  // 図など幅の広いものは、右端が切れない位置に止める。送り先はその時点の絶対位置で毎回指定し直す
+  // （送っている途中に次の文が足されても、送り足りなくならないように）
+  let revealQueued = false;
+  const reveal = (smooth = true) => {
+    const el = newest(); if (!el) return;
+    const q = sc.getBoundingClientRect(), r = el.getBoundingClientRect();
+    const at = bankOpen ? 150 : Math.max(8, Math.min(q.width * .42, q.width - r.width - 12));
+    const dx = r.left - (q.left + at);
+    if (dx < -1) { autoUntil = Date.now() + (smooth ? 1000 : 120); sc.scrollTo({ left: sc.scrollLeft + dx, behavior: smooth && !reduceMotion() ? 'smooth' : 'auto' }); }
+  };
+  // いちばん新しい文の一部でも見えていれば「追いかけている」とみなす
+  const atEnd = () => { const el = newest(); if (!el) return true; return el.getBoundingClientRect().right >= sc.getBoundingClientRect().left + 24; };
+  // 指が触れている間は自動で送らない（読み返そうとする指と逆向きに引っぱらないため）
+  sc.addEventListener('touchstart', () => { touching = true; autoUntil = 0; }, { passive: true });
+  ['touchend', 'touchcancel'].forEach(ev => sc.addEventListener(ev, () => { touching = false; }, { passive: true }));
+  sc.addEventListener('wheel', () => { autoUntil = 0; }, { passive: true }); // ホイールで動かしたら、自動送りの最中でも利用者の操作として扱う
   // 読み返しのために右へ戻しているあいだは、画面を勝手に左へ送らない。文章は読み進めるが、空欄と終わりの手前では戻ってくるのを待つ
   sc.addEventListener('scroll', () => {
     // 空欄の出ている間に読み返すときは、語群を薄くして本文の邪魔をしない
     book.querySelector('.bank')?.classList.toggle('away', !atEnd());
-    if (Date.now() - progAt < 900) return; follow = atEnd(); toEnd.hidden = follow;
+    // 自動で送っている最中のスクロールは数えない。それ以外（指・慣性・ホイール）は、止まった位置で判定する
+    if (!touching && Date.now() < autoUntil) return;
+    follow = atEnd(); toEnd.hidden = follow;
     if (follow && waiting) { waiting = false; next(); }
   });
-  const grew = () => { if (follow) requestAnimationFrame(() => scrollEnd()); };
-  const put = (el, newPara) => { if (newPara || !curP) { curP = h('p'); sc.append(curP); } curP.append(el); grew(); };
-  const block = el => { curP = null; sc.append(el); grew(); };
+  const grew = () => { if (!follow || revealQueued) return; revealQueued = true; requestAnimationFrame(() => { revealQueued = false; if (follow && !touching) reveal(); }); };
+  const put = (el, newPara) => { if (newPara || !curP) { curP = h('p'); sc.insertBefore(curP, tail); } curP.append(el); grew(); };
+  const block = el => { curP = null; sc.insertBefore(el, tail); grew(); };
   const setBg = bg => $app.style.setProperty('--bgimg', `url("${new URL(bg, document.baseURI).href}")`);
   const place = it => {
     if (it.t === 'mark') { state.scene = it.scene; save(); if (it.bg) setBg(it.bg); $app.classList.toggle('mono', !!it.mono); }
@@ -408,19 +432,18 @@ function runReader({ items, start = 0, onEnd }) {
     if (gapOpen || ended) return; halt();
     while (!['gap', 'end'].includes(items[i].t)) place(items[i++]);
     sc.querySelectorAll('.ink').forEach(e => e.classList.remove('ink'));
-    follow = true; toEnd.hidden = true; scrollEnd(false); next();
+    follow = true; waiting = false; toEnd.hidden = true; reveal(false); next();
   };
 
   // 抜けた言葉を、左に浮かぶ語群から引っぱってきて埋める
   function openGap(g) {
-    gapOpen = true; running = false; follow = true; toEnd.hidden = true;
+    gapOpen = true; bankOpen = true; running = false; follow = true; toEnd.hidden = true;
     const used = new Set(), blanks = [], sent = h('span', { class: 'ink' });
     let sel = null;
     const mk = k => (blanks[k] = h('span', { class: 'gap', 'data-k': k, role: 'button', 'aria-label': U.gapLabel, onclick: e => { e.stopPropagation(); if (sel) attempt(sel.chip, sel.word, blanks[k]); } }));
     if (g.template) g.template.split(/\{(\d)\}/).forEach((p, k) => { if (k % 2) sent.append(mk(+p)); else sent.append(...vt(p)); });
     else sent.append(mk(0));
     put(sent, true);
-    const spacer = h('div', { class: 'spacer' }); sc.append(spacer); // 語群に隠れないよう、左に余白を取る
     const bank = h('div', { class: 'bank ink' });
     const match = (j, w) => [g.blanks[j].answer, ...(g.blanks[j].accept || [])].map(norm).includes(norm(w));
     const attempt = (chip, word, gap) => {
@@ -436,9 +459,9 @@ function runReader({ items, start = 0, onEnd }) {
       }
       used.add(j); gap.textContent = word; gap.classList.add('filled'); chip.classList.add('placed'); // 抜いた語の場所は空けたままにして、残りの語が動かないようにする
       if (used.size === g.blanks.length) {
-        navigator.vibrate?.(120); g.after?.(blanks); bank.classList.add('leave'); spacer.classList.add('shrink');
+        navigator.vibrate?.(120); g.after?.(blanks); bank.classList.add('leave');
         // 一時停止で取り消されないよう、専用のタイマーで閉じる。完成した一文は「読みかけの文」として扱い、再開時に読み上げる
-        const t = setTimeout(() => { if (dead) return; bank.remove(); spacer.remove(); gapOpen = false; items[i - 1] = { t: 'text', text: sent.textContent }; resume(); }, fast() ? 200 : 1100);
+        const t = setTimeout(() => { if (dead) return; bank.remove(); gapOpen = false; bankOpen = false; items[i - 1] = { t: 'text', text: sent.textContent }; resume(); }, fast() ? 200 : 1100);
         cleanups.push(() => clearTimeout(t));
       }
     };
@@ -461,14 +484,14 @@ function runReader({ items, start = 0, onEnd }) {
       bank.append(chip);
     });
     book.append(bank);
-    requestAnimationFrame(() => scrollEnd());
+    requestAnimationFrame(() => reveal());
   }
 
   const pauseBtn = h('button', { class: 'ghost mini', onclick: () => { userPaused = !userPaused; pauseBtn.textContent = userPaused ? U.resume : U.pause; userPaused ? halt() : resume(); } }, U.pause);
   // 紙面をタップすると、いま読んでいるまとまりを飛ばして次へ
   book.onclick = () => { if (running && !userPaused && spoken(items[i - 1] || {})) { halt(); next(); } };
   mount({ dim: .35, blur: 4 }, book, h('div', { class: 'row' }, pauseBtn, h('button', { class: 'ghost mini', onclick: skip }, U.skip)));
-  next();
+  sizeTail(); next();
 }
 
 // 解いた印をつけ、「〇〇の謎 解読成功」を見せてから戻る
