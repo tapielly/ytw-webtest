@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300" width="300" height="300">
+  <!-- クリア画像の仮置き。閉じた本の裏表紙（バーコード2段）と火花。差し替え前提 -->
+  <rect width="300" height="300" rx="16" fill="#2a2a31"/>
+  <g fill="#E85D00">
+    <circle cx="48" cy="56" r="4"/><circle cx="252" cy="70" r="5"/><circle cx="262" cy="214" r="3"/><circle cx="36" cy="226" r="4"/>
+  </g>
+  <g stroke="#ffd27a" stroke-width="3" stroke-linecap="round">
+    <path d="M60 40l10 10M80 30v14M44 76h14"/><path d="M240 46l-8 12M262 50l10-6M232 92l-14 2"/>
+  </g>
+  <g transform="rotate(-6 150 160)">
+    <rect x="92" y="62" width="118" height="176" rx="5" fill="#1f5a5e"/>
+    <rect x="203" y="62" width="9" height="176" fill="#174447"/>
+    <g fill="#fff"><rect x="104" y="78" width="66" height="26"/><rect x="104" y="112" width="66" height="26"/></g>
+    <g fill="#111">
+      <rect x="108" y="81" width="2" height="20"/><rect x="112" y="81" width="1" height="20"/><rect x="115" y="81" width="3" height="20"/><rect x="120" y="81" width="1" height="20"/><rect x="123" y="81" width="2" height="20"/><rect x="128" y="81" width="1" height="20"/><rect x="131" y="81" width="3" height="20"/><rect x="136" y="81" width="2" height="20"/><rect x="141" y="81" width="1" height="20"/><rect x="144" y="81" width="3" height="20"/><rect x="149" y="81" width="1" height="20"/><rect x="152" y="81" width="2" height="20"/><rect x="157" y="81" width="1" height="20"/><rect x="160" y="81" width="3" height="20"/><rect x="165" y="81" width="1" height="20"/>
+      <rect x="108" y="115" width="1" height="20"/><rect x="111" y="115" width="3" height="20"/><rect x="116" y="115" width="1" height="20"/><rect x="119" y="115" width="2" height="20"/><rect x="124" y="115" width="3" height="20"/><rect x="129" y="115" width="1" height="20"/><rect x="132" y="115" width="2" height="20"/><rect x="137" y="115" width="1" height="20"/><rect x="140" y="115" width="3" height="20"/><rect x="145" y="115" width="2" height="20"/><rect x="150" y="115" width="1" height="20"/><rect x="153" y="115" width="3" height="20"/><rect x="158" y="115" width="1" height="20"/><rect x="161" y="115" width="2" height="20"/><rect x="165" y="115" width="1" height="20"/>
+    </g>
+  </g>
+  <text x="150" y="282" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#9a9aa3">仮の画像</text>
+</svg>

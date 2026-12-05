@@ -6,7 +6,8 @@
     "swipe": "→",
     "door": "扉をひらく",
     "altSummary": "スワイプが難しい方へ",
-    "altButton": "表紙をめくる"
+    "altButton": "表紙をめくる",
+    "coverImage": null
   },
   "title": {
     "start": "はじめる",
@@ -69,7 +70,11 @@
     "gapLabel": "空欄",
     "unimplemented": "このページは未実装です",
     "back": "戻る",
-    "markSolved": "解いたことにして戻る"
+    "markSolved": "解いたことにして戻る",
+    "toEnd": "続きへ",
+    "solvedSuffix": "の謎",
+    "solved": "解読成功",
+    "tapToContinue": "タップで次へ"
   },
   "riddle": {
     "wrong": "……どうやら、ちがうようです。もう一度どうぞ。",
@@ -84,6 +89,17 @@
   "finale": {
     "reset": "保存内容を消す",
     "resetConfirm": "この端末の保存内容を消します。よろしいですか？",
-    "info": "案内"
+    "info": "案内",
+    "cleared": "読破成功",
+    "image": "assets/parts/clear-placeholder.svg",
+    "imageAlt": "クリア画像（仮）",
+    "share": "Xでシェア",
+    "shareText": "謎解き「読破か、爆破か」を読破しました。",
+    "links": [
+      {
+        "label": "本屋大賞のサイトへ",
+        "url": "https://www.hontai.or.jp/"
+      }
+    ]
   }
 }
